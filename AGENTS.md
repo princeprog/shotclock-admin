@@ -6,3 +6,13 @@
 - Verify contracts against the API. The API owns permissions, confirmation windows, audits and organization transitions. Update gateway tests when editing the allowlist.
 - Prefer targeted lint and `pnpm test`. Follow workspace instructions for builds and typechecks. If a full typecheck is authorized, run the local binary alone with NODE_OPTIONS=--max-old-space-size=2048. Confirm stopped check processes have exited.
 - Document durable changes here or in README.md as appropriate. Commit verified changes on the current branch using a conventional message. Push only when requested.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
