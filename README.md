@@ -11,7 +11,7 @@ Use Node 24 and pnpm 11.8.0. Install dependencies with `pnpm install --frozen-lo
 | `APP_ORIGIN` | `http://localhost:3103` | Exact browser origin, including scheme and any nonstandard port, without a trailing slash |
 | `AUTH_API_URL` | `http://localhost:3101` | Trusted NestJS base URL, excluding `/admin` |
 
-Use `pnpm dev` and open [the admin portal](http://localhost:3103). Use the configured hostname consistently. For production, serve the portal over HTTPS on its own trusted host, forward the original Host header, and configure both variables. Cookies are scoped to a host and shared across its ports. The secure cookie uses the localhost development exception. `pnpm start` serves the production output on 3103.
+Use `pnpm dev` and open [the admin portal](http://localhost:3103). Use the configured hostname consistently. For production, serve the portal over HTTPS on its own trusted host, forward the original Host header, and configure both variables as exact HTTPS origins without trailing slashes. Cookies are scoped to a host and shared across its ports. The secure cookie uses the localhost development exception. `pnpm start` serves the production output on 3103.
 
 ## Workflows
 

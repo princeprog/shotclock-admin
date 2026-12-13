@@ -47,9 +47,20 @@ function error(status: number, message: string, clear = false) {
   return reply({ message }, status, clear ? '' : undefined)
 }
 
+function configuredOrigin(value: string | undefined, local: string) {
+  const production = process.env.NODE_ENV === 'production'
+  const origin = value || (production ? '' : local)
+  if (!URL.canParse(origin)) return null
+  const url = new URL(origin)
+  if (origin !== url.origin || !['https:', 'http:'].includes(url.protocol)) return null
+  if (production && url.protocol !== 'https:') return null
+  return origin
+}
+
 function upstream(path: string, token?: string, method = 'GET', body?: string) {
-  const origin = process.env.AUTH_API_URL || 'http://localhost:3101'
-  return fetch(origin.replace(/\/$/, '') + '/admin/' + path, {
+  const origin = configuredOrigin(process.env.AUTH_API_URL, 'http://localhost:3101')
+  if (!origin) throw new Error('Invalid admin API configuration')
+  return fetch(origin + '/admin/' + path, {
     method,
     body,
     cache: 'no-store',
@@ -121,7 +132,8 @@ function publicData(data: unknown) {
 }
 
 export async function gateway(request: Request, segments: string[], token?: string) {
-  const origin = process.env.APP_ORIGIN || 'http://localhost:3103'
+  const origin = configuredOrigin(process.env.APP_ORIGIN, 'http://localhost:3103')
+  if (!origin) return error(503, 'The admin portal needs a valid origin.')
   const { headers, method } = request
   const read = method === 'GET'
   const site = headers.get('sec-fetch-site')

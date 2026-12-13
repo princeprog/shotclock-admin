@@ -56,6 +56,23 @@ test('login sets a host-only cookie and sends only public account details', asyn
   )
   assert.match(res.headers.get('cache-control')!, /no-store/)
 })
+
+test('production forbids insecure gateway configuration before sending credentials', async (t) => {
+  const original = process.env.NODE_ENV
+  const env: Record<string, string | undefined> = process.env
+  env.NODE_ENV = 'production'
+  const fetch = t.mock.method(globalThis, 'fetch', () => Response.json({}))
+  try {
+    assert.equal((await send('auth/login', login)).status, 503)
+    process.env.APP_ORIGIN = 'https://localhost:3103'
+    assert.equal((await send('auth/login', login)).status, 502)
+    assert.equal(fetch.mock.callCount(), 0)
+  } finally {
+    if (original === undefined) delete env.NODE_ENV
+    else env.NODE_ENV = original
+    process.env.APP_ORIGIN = 'http://localhost:3103'
+  }
+})
 test('deny wrong or missing origin, sibling ports, cross-site requests and unsafe paths before fetch', async (t) => {
   const mock = t.mock.method(globalThis, 'fetch', () => Response.error())
   for (const options of [
