@@ -9,6 +9,7 @@ import {
   Building2,
   LayoutDashboard,
   Mail,
+  LockKeyhole,
   Users,
   ScrollText,
   Menu,
@@ -32,6 +33,7 @@ const pages = [
   ['/organizations', 'Organizations', Building2],
   ['/users', 'Users', Users],
   ['/invitations', 'Invitations', Mail],
+  ['/privacy-requests', 'Privacy requests', LockKeyhole],
   ['/activity', 'Activity logs', ScrollText],
   ['/account', 'Account', Settings],
 ] as const
