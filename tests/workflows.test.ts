@@ -82,6 +82,7 @@ test('directory filters keep the page size, scope activity and reject invalid op
     verified: 'false',
     role: 'owner',
   })
+  assert.equal(listParams('users', new URLSearchParams('role=admin')).get('role'), 'admin')
   assert.deepEqual(
     Object.fromEntries(
       listParams('invitations', new URLSearchParams('page=-2&status=expired&type=transfer')),

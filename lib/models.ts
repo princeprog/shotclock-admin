@@ -17,9 +17,11 @@ export type User = Admin & {
   emailVerified: boolean
   createdAt: string
   organizationCount: number
+  administratorCount: number
   scorekeeperCount: number
 }
 export type UserDetail = User & {
+  administrations: { id: string; name: string }[]
   organizations: { id: string; name: string }[]
   leagues: { id: string; name: string; organizationName: string }[]
 }
@@ -37,6 +39,7 @@ export type Invite = {
 export type Access = {
   owner: Admin
   transfer: Invite | null
+  administrators: { userId: string; email: string; name: string | null }[]
   scorekeepers: {
     leagueId: string
     leagueName: string

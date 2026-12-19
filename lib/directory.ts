@@ -28,7 +28,7 @@ export const filters = {
     sort: ['name', 'createdAt'],
     order: ['asc', 'desc'],
   },
-  users: { role: ['owner', 'scorekeeper'], verified: ['true', 'false'] },
+  users: { role: ['owner', 'admin', 'scorekeeper'], verified: ['true', 'false'] },
   invitations: {
     status: ['pending', 'accepted', 'expired', 'revoked'],
     type: ['onboarding', 'transfer'],

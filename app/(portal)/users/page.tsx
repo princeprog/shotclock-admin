@@ -34,6 +34,19 @@ function UserDrawer({ id, close }: { id: string; close: () => void }) {
                 <Blank>No organizations owned</Blank>
               )}
             </Panel>
+            <Panel title="Organization admin access">
+              {user.administrations.length ? (
+                <ul className="rows">
+                  {user.administrations.map((org) => (
+                    <li key={org.id}>
+                      <OrgLink {...org} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Blank>No administrator assignments</Blank>
+              )}
+            </Panel>
             <Panel title="Scorekeeping access">
               {user.leagues.length ? (
                 <ul className="rows">
@@ -62,7 +75,7 @@ export default function Users() {
     <>
       <Heading
         title="Users"
-        description="View accounts, organization ownership and scorekeeping assignments."
+        description="View accounts, organization roles and scorekeeping assignments."
       />
       <Directory<User>
         resource="users"
@@ -83,6 +96,7 @@ export default function Users() {
           ],
           ['Email', (user) => <Status value={user.emailVerified ? 'verified' : 'unverified'} />],
           ['Organizations owned', (user) => user.organizationCount],
+          ['Admin roles', (user) => user.administratorCount],
           ['Scorekeeper assignments', (user) => user.scorekeeperCount],
           ['Joined', (user) => <DateStamp value={user.createdAt} />],
         ]}

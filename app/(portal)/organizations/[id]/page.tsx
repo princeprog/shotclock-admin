@@ -104,7 +104,7 @@ function AccessTab({ org }: { org: OrgDetail }) {
   const query = useResource<Access>('organizations/' + org.id + '/access')
   return (
     <Result query={query}>
-      {({ owner, transfer, scorekeepers }) => (
+      {({ owner, transfer, scorekeepers, administrators }) => (
         <div className="grid gap-5">
           <Panel
             title="Owner"
@@ -128,6 +128,22 @@ function AccessTab({ org }: { org: OrgDetail }) {
                 </div>
                 <InviteActions invite={transfer} />
               </div>
+            )}
+          </Panel>
+          <Panel title="Organization administrators">
+            {administrators.length ? (
+              <ul className="rows">
+                {administrators.map((person) => (
+                  <li key={person.userId}>
+                    <div>
+                      {person.name || 'No name provided'}
+                      <small>{person.email}</small>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Blank>No organization administrators assigned</Blank>
             )}
           </Panel>
           <Panel title="Scorekeepers">
