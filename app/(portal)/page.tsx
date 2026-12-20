@@ -9,6 +9,7 @@ import {
   CirclePause,
   Mail,
   MessageSquare,
+  TriangleAlert,
   Trophy,
   Users,
 } from 'lucide-react'
@@ -32,7 +33,10 @@ function ViewAll({ href, name }: { href: string; name: string }) {
 }
 // Work waiting for the operator, shown above the platform totals.
 function Attention({ data: d }: { data: Dashboard }) {
-  const items = [['Feedback awaiting a reply', d.feedbackAwaiting, MessageSquare, '/feedback']] as const
+  const items = [
+    ['Feedback awaiting a reply', d.feedbackAwaiting, MessageSquare, '/feedback'],
+    ['Open error groups', d.openErrors, TriangleAlert, '/system'],
+  ] as const
   return (
     <section aria-label="Needs attention" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {items.map(([name, value, Icon, href]) => (

@@ -20,6 +20,7 @@ import {
   Monitor,
   Settings,
   MessageSquare,
+  HeartPulse,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
@@ -37,6 +38,7 @@ const pages = [
   ['/feedback', 'Feedback', MessageSquare],
   ['/privacy-requests', 'Privacy requests', LockKeyhole],
   ['/activity', 'Activity logs', ScrollText],
+  ['/system', 'System', HeartPulse],
   ['/account', 'Account', Settings],
 ] as const
 

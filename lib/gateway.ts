@@ -13,6 +13,8 @@ const reads: [RegExp, string[]][] = [
   [/^users\/[\w-]+$/, []],
   [/^feedback$/, ['page', 'view', 'kind', 'priority', 'organizationId', 'reference']],
   [/^feedback\/[\w-]+$/, []],
+  [/^errors$/, ['page', 'status', 'source', 'reference']],
+  [/^system$/, []],
 ]
 const writes: [RegExp, string[]][] = [
   [/^POST auth\/login$/, ['email', 'password']],
@@ -27,6 +29,7 @@ const writes: [RegExp, string[]][] = [
   [/^POST invitations\/[\w-]+\/resend$/, ['email']],
   [/^POST invitations\/[\w-]+\/revoke$/, []],
   [/^POST feedback\/[\w-]+\/update$/, ['status', 'priority', 'reply', 'note']],
+  [/^POST errors\/[\w-]+\/resolve$/, []],
 ]
 
 function reply(data: unknown, status = 200, cookie?: string) {
