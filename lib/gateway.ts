@@ -11,6 +11,10 @@ const reads: [RegExp, string[]][] = [
   [/^activity$/, [...list, 'organizationId', 'action', 'from', 'to']],
   [/^organizations\/[\w-]+(\/(leagues|access))?$/, []],
   [/^users\/[\w-]+$/, []],
+  [/^feedback$/, ['page', 'view', 'kind', 'priority', 'organizationId', 'reference']],
+  [/^feedback\/[\w-]+$/, []],
+  [/^errors$/, ['page', 'status', 'source', 'reference']],
+  [/^system$/, []],
 ]
 const writes: [RegExp, string[]][] = [
   [/^POST auth\/login$/, ['email', 'password']],
@@ -24,6 +28,8 @@ const writes: [RegExp, string[]][] = [
   [/^POST invitations$/, ['organizationName', 'email']],
   [/^POST invitations\/[\w-]+\/resend$/, ['email']],
   [/^POST invitations\/[\w-]+\/revoke$/, []],
+  [/^POST feedback\/[\w-]+\/update$/, ['status', 'priority', 'reply', 'note']],
+  [/^POST errors\/[\w-]+\/resolve$/, []],
 ]
 
 function reply(data: unknown, status = 200, cookie?: string) {
@@ -157,9 +163,9 @@ export async function gateway(request: Request, segments: string[], token?: stri
   const login = path === 'auth/login',
     logout = path === 'auth/logout'
   if (!login && !token) return error(401, 'Sign in to continue.', true)
-  const body = read
-    ? undefined
-    : await readBody(request, fields, path.endsWith('/resend')).catch(() => undefined)
+  // A resend may correct the email, and a feedback update sends only the fields that changed.
+  const optional = path.endsWith('/resend') || /^feedback\/[\w-]+\/update$/.test(path)
+  const body = read ? undefined : await readBody(request, fields, optional).catch(() => undefined)
   if (!read && !body) return error(400, 'Check the required fields.')
   try {
     const result = await upstream(

@@ -68,6 +68,8 @@ export type Dashboard = {
   pendingInvitations: number
   totalLeagues: number
   activeSeasons: number
+  feedbackAwaiting: number
+  openErrors: number
   recentOrganizations: Org[]
   invitations: Invite[]
   activity: Activity[]

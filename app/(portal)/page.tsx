@@ -8,6 +8,8 @@ import {
   CircleCheck,
   CirclePause,
   Mail,
+  MessageSquare,
+  TriangleAlert,
   Trophy,
   Users,
 } from 'lucide-react'
@@ -29,6 +31,28 @@ function ViewAll({ href, name }: { href: string; name: string }) {
     </Link>
   )
 }
+// Work waiting for the operator, shown above the platform totals.
+function Attention({ data: d }: { data: Dashboard }) {
+  const items = [
+    ['Feedback awaiting a reply', d.feedbackAwaiting, MessageSquare, '/feedback'],
+    ['Open error groups', d.openErrors, TriangleAlert, '/system'],
+  ] as const
+  return (
+    <section aria-label="Needs attention" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {items.map(([name, value, Icon, href]) => (
+        <Link className="metric panel group" href={href} key={name}>
+          <span className="flex items-center justify-between gap-2">
+            <Icon className={'size-5 ' + (value ? 'text-brand' : 'text-muted-foreground')} />
+            <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-foreground" />
+          </span>
+          <strong className="mt-3 block text-3xl font-semibold tracking-tight tabular-nums">{value.toLocaleString('en-US')}</strong>
+          <span className="text-muted-foreground">{name}</span>
+        </Link>
+      ))}
+    </section>
+  )
+}
+
 function Summary({ data: d }: { data: Dashboard }) {
   const metrics = [
     ['Organizations', d.totalOrganizations, Building2, '/organizations'],
@@ -48,6 +72,7 @@ function Summary({ data: d }: { data: Dashboard }) {
   ] as const
   return (
     <>
+      <Attention data={d} />
       <section aria-label="Platform totals" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {metrics.map(([name, value, Icon, href, hint]) => (
           <Link className="metric panel group" href={href} key={name} title={hint}>
