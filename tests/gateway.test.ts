@@ -16,6 +16,7 @@ function send(
     token?: string
     site?: string
     content?: string
+    extra?: Record<string, string>
   } = {},
 ) {
   const {
@@ -25,6 +26,7 @@ function send(
     token = '',
     site = 'same-origin',
     content = 'application/json',
+    extra = {},
   } = options
   const request = new Request(process.env.APP_ORIGIN + '/api/admin/' + path, {
     method,
@@ -35,6 +37,7 @@ function send(
       'Content-Type': content,
       Authorization: 'ignored',
       Cookie: 'other=ignored',
+      ...extra,
     },
     body: JSON.stringify(body),
   })
@@ -55,6 +58,40 @@ test('login sets a host-only cookie and sends only public account details', asyn
     sessionCookie + '=fixture; Path=/; HttpOnly; Secure; SameSite=Strict',
   )
   assert.match(res.headers.get('cache-control')!, /no-store/)
+})
+
+test('proves the portal to the API and forwards only a trusted visitor address', async (t) => {
+  const env: Record<string, string | undefined> = process.env
+  const settings = {
+    ADMIN_GATEWAY_SECRET: 'synthetic-admin-gateway-secret-of-32-bytes',
+    AUTH_GATEWAY_SECRET: 'synthetic-client-ip-gateway-secret-32-bytes',
+    AUTH_TRUSTED_CLIENT_IP_HEADER: 'x-real-ip',
+  }
+  Object.assign(env, settings)
+  const seen: Record<string, string>[] = []
+  const fetch = t.mock.method(globalThis, 'fetch', (_url: string, init: RequestInit) => {
+    seen.push(init.headers as Record<string, string>)
+    return Response.json({ admin, token: 'fixture' })
+  })
+  try {
+    await send('auth/login', login, { extra: { 'x-real-ip': '203.0.113.7' } })
+    assert.deepEqual(seen[0], {
+      'X-Admin-Gateway-Secret': settings.ADMIN_GATEWAY_SECRET,
+      'X-Auth-Client-IP': '203.0.113.7',
+      'X-Auth-Gateway-Secret': settings.AUTH_GATEWAY_SECRET,
+      'Content-Type': 'application/json',
+    })
+    await send('auth/login', login, { extra: { 'x-real-ip': '203.0.113.7, 198.51.100.1' } })
+    assert.deepEqual(seen[1], {
+      'X-Admin-Gateway-Secret': settings.ADMIN_GATEWAY_SECRET,
+      'Content-Type': 'application/json',
+    })
+    delete env.AUTH_TRUSTED_CLIENT_IP_HEADER
+    assert.equal((await send('auth/login', login)).status, 502)
+    assert.equal(fetch.mock.callCount(), 2)
+  } finally {
+    for (const key of Object.keys(settings)) delete env[key]
+  }
 })
 
 test('production forbids insecure gateway configuration before sending credentials', async (t) => {
