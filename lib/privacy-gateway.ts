@@ -1,4 +1,5 @@
 import 'server-only'
+import { apiHeaders } from './api-headers.ts'
 import { decisions, methods, statuses } from './privacy.ts'
 
 const path = '/admin/privacy-requests'
@@ -111,6 +112,7 @@ export async function privacyGateway(request: Request, token?: string) {
       redirect: 'error',
       signal: AbortSignal.timeout(15000),
       headers: {
+        ...apiHeaders(request),
         Authorization: 'Bearer ' + token,
         ...(update ? { 'Content-Type': 'application/json' } : {}),
       },

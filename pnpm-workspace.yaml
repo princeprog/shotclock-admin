@@ -8,5 +8,7 @@ minimumReleaseAgeExclude:
   - next
 
 allowBuilds:
+  # tsx uses esbuild's prebuilt platform package; its install script only re-checks that binary.
+  esbuild: false
   sharp: true
   unrs-resolver: true

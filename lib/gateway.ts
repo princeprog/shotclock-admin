@@ -1,4 +1,5 @@
 import 'server-only'
+import { apiHeaders } from './api-headers.ts'
 
 export const sessionCookie = '__Host-shotclock-admin'
 const cookieFlags = 'Path=/; HttpOnly; Secure; SameSite=Strict'
@@ -63,7 +64,7 @@ function configuredOrigin(value: string | undefined, local: string) {
   return origin
 }
 
-function upstream(path: string, token?: string, method = 'GET', body?: string) {
+function upstream(path: string, token?: string, method = 'GET', body?: string, request?: Request) {
   const origin = configuredOrigin(process.env.AUTH_API_URL, 'http://localhost:3101')
   if (!origin) throw new Error('Invalid admin API configuration')
   return fetch(origin + '/admin/' + path, {
@@ -73,6 +74,7 @@ function upstream(path: string, token?: string, method = 'GET', body?: string) {
     redirect: 'error',
     signal: AbortSignal.timeout(15000),
     headers: {
+      ...apiHeaders(request),
       ...(token ? { Authorization: 'Bearer ' + token } : {}),
       ...(body ? { 'Content-Type': 'application/json' } : {}),
     },
@@ -173,6 +175,7 @@ export async function gateway(request: Request, segments: string[], token?: stri
       login ? undefined : token,
       method,
       body,
+      request,
     )
     if (!result.ok) {
       const status = result.status
